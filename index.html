@@ -1,102 +1,73 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Family Location - 洪水ハザードマップ</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <style>
-    html, body { height:100%; margin:0; font-family: sans-serif; }
-    #map { height:100%; width:100%; }
-    .info {
-      position:absolute; z-index:1000; top:10px; left:10px; right:10px;
-      background:rgba(255,255,255,.94); padding:9px 11px; border-radius:8px;
-      box-shadow:0 1px 5px rgba(0,0,0,.25); font-size:13px; line-height:1.45;
-    }
-    .legend { font-size:12px; margin-top:4px; }
-    .dot { display:inline-block; width:10px; height:10px; border-radius:50%;
-           background:#1677ff; border:2px solid white; box-shadow:0 0 2px #333; margin-right:4px; }
-    .leaflet-control-attribution { font-size:10px !important; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Family Location - 総合ハザードマップ</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+html,body{height:100%;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#map{height:100%;width:100%}
+.info{position:absolute;z-index:1000;top:10px;left:10px;right:10px;background:rgba(255,255,255,.96);padding:9px 11px;border-radius:9px;box-shadow:0 1px 5px rgba(0,0,0,.25);font-size:13px;line-height:1.5;max-width:520px}
+.info strong{font-size:14px}
+#status{color:#333;font-size:12px;margin-top:3px}
+.leaflet-control-layers{font-size:13px;max-height:48vh;overflow:auto}
+.leaflet-control-attribution{font-size:10px!important}
+.child-dot{width:20px;height:20px;border-radius:50%;background:#1677ff;border:3px solid white;box-shadow:0 1px 5px #333}
+.warning{font-size:11px;color:#4b5563;margin-top:5px;border-top:1px solid #ddd;padding-top:4px}
+</style>
 </head>
 <body>
-  <div class="info">
-    <strong>Family Location｜洪水ハザードマップ</strong><br>
-    <label><input id="floodToggle" type="checkbox" checked> 洪水浸水想定区域（想定最大規模）</label>
-    <div class="legend"><span class="dot"></span>子どもの位置（位置情報を受信すると表示）</div>
-    <div id="status">位置情報を待っています</div>
-  </div>
-  <div id="map"></div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script>
-    // 初期表示は日本付近。GPS受信後に子どもの位置へ移動します。
-    const map = L.map('map').setView([36.2, 138.2], 5);
-
-    // 国土地理院 標準地図
-    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '地図データ：国土地理院'
-    }).addTo(map);
-
-    // 国土地理院・ハザードマップポータルの洪水浸水想定区域（想定最大規模）
-    const floodLayer = L.tileLayer(
-      'https://disaportaldata.gsi.go.jp/raster/01_flood_l2_shinsuishin_data/{z}/{x}/{y}.png',
-      {
-        minZoom: 2,
-        maxZoom: 17,
-        opacity: 0.72,
-        attribution: '洪水浸水想定区域：ハザードマップポータルサイト'
-      }
-    ).addTo(map);
-
-    document.getElementById('floodToggle').addEventListener('change', function () {
-      if (this.checked) map.addLayer(floodLayer);
-      else map.removeLayer(floodLayer);
-    });
-
-    const childIcon = L.divIcon({
-      className: '',
-      html: '<div style="width:20px;height:20px;border-radius:50%;background:#1677ff;border:3px solid white;box-shadow:0 1px 5px #333;"></div>',
-      iconSize: [26, 26],
-      iconAnchor: [13, 13]
-    });
-    let childMarker = null;
-    let lastReceived = '';
-
-    function setChildLocation(lat, lon) {
-      lat = Number(lat); lon = Number(lon);
-      if (!Number.isFinite(lat) || !Number.isFinite(lon) ||
-          lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
-      const point = [lat, lon];
-      if (!childMarker) {
-        childMarker = L.marker(point, {icon: childIcon}).addTo(map).bindPopup('子どもの現在位置');
-      } else {
-        childMarker.setLatLng(point);
-      }
-      map.setView(point, 15);
-      document.getElementById('status').textContent =
-        '位置情報を受信しました：' + lat.toFixed(5) + ', ' + lon.toFixed(5);
-    }
-
-    // MIT App InventorのWebViewer.WebViewStringから {"lat":..., "lon":...} を受け取る
-    function readAppInventorLocation() {
-      try {
-        if (window.AppInventor && window.AppInventor.getWebViewString) {
-          const raw = window.AppInventor.getWebViewString();
-          if (raw && raw !== lastReceived) {
-            lastReceived = raw;
-            const data = JSON.parse(raw);
-            if (data && data.lat !== undefined && data.lon !== undefined) {
-              setChildLocation(data.lat, data.lon);
-            }
-          }
-        }
-      } catch (e) {
-        // 空文字やJSON以外は無視します。画面表示は継続します。
-      }
-    }
-    setInterval(readAppInventorLocation, 1000);
-  </script>
+<div class="info">
+<strong>Family Location｜総合ハザードマップ</strong>
+<div id="status">位置情報を待っています</div>
+<div class="warning">災害レイヤーは右上の「地図レイヤー」から複数選択できます。データの未整備地域・未公開地域では表示されない場合があります。</div>
+</div>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map').setView([36.2,138.2],5);
+const baseMap=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{minZoom:2,maxZoom:18,attribution:'地図：国土地理院'}).addTo(map);
+const flood=L.tileLayer('https://disaportaldata.gsi.go.jp/raster/01_flood_l2_shinsuishin_data/{z}/{x}/{y}.png',{minZoom:2,maxZoom:17,opacity:.72,attribution:'洪水：ハザードマップポータルサイト'}).addTo(map);
+const inland=L.tileLayer('https://disaportaldata.gsi.go.jp/raster/02_naisui_data/{z}/{x}/{y}.png',{minZoom:2,maxZoom:17,opacity:.72,attribution:'内水：ハザードマップポータルサイト'});
+const stormSurge=L.tileLayer('https://disaportaldata.gsi.go.jp/raster/03_hightide_l2_shinsuishin_data/{z}/{x}/{y}.png',{minZoom:2,maxZoom:17,opacity:.72,attribution:'高潮：ハザードマップポータルサイト'});
+const tsunami=L.tileLayer('https://disaportaldata.gsi.go.jp/raster/04_tsunami_newlegend_data/{z}/{x}/{y}.png',{minZoom:2,maxZoom:17,opacity:.72,attribution:'津波：ハザードマップポータルサイト'});
+const debrisFlow=L.tileLayer('https://disaportaldata.gsi.go.jp/raster/05_dosekiryukeikaikuiki/{z}/{x}/{y}.png',{minZoom:2,maxZoom:17,opacity:.72,attribution:'土砂災害（土石流）：ハザードマップポータルサイト'});
+const steepSlope=L.tileLayer('https://disaportaldata.gsi.go.jp/raster/05_kyukeishakeikaikuiki/{z}/{x}/{y}.png',{minZoom:2,maxZoom:17,opacity:.72,attribution:'土砂災害（急傾斜地）：ハザードマップポータルサイト'});
+const landslide=L.tileLayer('https://disaportaldata.gsi.go.jp/raster/05_jisuberikeikaikuiki/{z}/{x}/{y}.png',{minZoom:2,maxZoom:17,opacity:.72,attribution:'土砂災害（地すべり）：ハザードマップポータルサイト'});
+L.control.layers({'国土地理院 標準地図':baseMap},{
+'洪水（想定最大規模）':flood,
+'内水（大雨による浸水）':inland,
+'高潮':stormSurge,
+'津波':tsunami,
+'土砂災害：土石流':debrisFlow,
+'土砂災害：急傾斜地の崩壊（がけ崩れ）':steepSlope,
+'土砂災害：地すべり':landslide
+},{collapsed:false,position:'topright'}).addTo(map);
+const childIcon=L.divIcon({className:'',html:'<div class="child-dot"></div>',iconSize:[26,26],iconAnchor:[13,13]});
+let childMarker=null,lastReceived='';
+function setChildLocation(lat,lon){
+lat=Number(lat);lon=Number(lon);
+if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180)return;
+const point=[lat,lon];
+if(!childMarker)childMarker=L.marker(point,{icon:childIcon}).addTo(map).bindPopup('子どもの現在位置');
+else childMarker.setLatLng(point);
+map.setView(point,15);
+document.getElementById('status').textContent='位置情報を受信しました：'+lat.toFixed(5)+', '+lon.toFixed(5);
+}
+function readAppInventorLocation(){
+try{
+if(window.AppInventor&&window.AppInventor.getWebViewString){
+const raw=window.AppInventor.getWebViewString();
+if(raw&&raw!==lastReceived){
+lastReceived=raw;
+const data=JSON.parse(raw);
+if(data&&data.lat!==undefined&&data.lon!==undefined)setChildLocation(data.lat,data.lon);
+}
+}
+}catch(e){}
+}
+setInterval(readAppInventorLocation,1000);
+</script>
 </body>
 </html>
